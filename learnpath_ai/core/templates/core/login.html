@@ -1,0 +1,47 @@
+{% extends "core/base.html" %}
+{% block title %}Log in — LearnPath AI{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="glass-card auth-card">
+    <a href="{% url 'home' %}" class="back-link">← Back to home</a>
+    <div class="brand-row">
+      <div class="mark" style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--indigo));display:flex;align-items:center;justify-content:center;">🧭</div>
+      <span style="font-family:var(--font-display); font-weight:700;">LearnPath AI</span>
+    </div>
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to reach your dashboard.</p>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="auth-role-toggle">
+      <a href="{% url 'student_login' %}" class="{% if role_hint == 'STUDENT' %}active{% endif %}">🎓 Student</a>
+      <a href="{% url 'teacher_login' %}" class="{% if role_hint == 'TEACHER' %}active{% endif %}">🧑‍🏫 Teacher</a>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_username">Username</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+      <div class="field">
+        <label for="id_password">Password</label>
+        {{ form.password }}
+        {{ form.password.errors }}
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Log in →</button>
+    </form>
+
+    <div class="switch-link">Don't have an account? <a href="{% url 'register' %}">Create one</a></div>
+
+    <div class="glass-panel demo-hint">
+      Demo accounts — Admin: <code>admin / admin12345</code> · Teacher: <code>rpatel / teacher1234</code> · Student: <code>asharma / student1234</code>
+    </div>
+  </div>
+</div>
+{% endblock %}

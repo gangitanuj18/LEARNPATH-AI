@@ -1,0 +1,43 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}My Results — LearnPath AI{% endblock %}
+{% block page_greeting %}My Results{% endblock %}
+{% block page_sub %}Track your performance across every quiz{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+  <div><div class="eyebrow">Performance</div><h1>Results</h1><p>{{ attempts|length }} quiz{{ attempts|length|pluralize }} attempted</p></div>
+</div>
+
+{% if attempts %}
+<div class="glass-card">
+  <div class="table-wrap">
+    <table class="glass-table">
+      <thead><tr><th>Quiz</th><th>Course</th><th>Score</th><th>Percentage</th><th>Grade</th><th>Submitted</th><th></th></tr></thead>
+      <tbody>
+        {% for attempt in attempts %}
+        <tr>
+          <td style="font-weight:600;">{{ attempt.quiz.title }}</td>
+          <td style="color:var(--text-muted);">{{ attempt.quiz.course.course_name }}</td>
+          <td class="mono">{{ attempt.score }}/{{ attempt.total_questions }}</td>
+          <td>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="progress-track" style="width:90px;"><div class="progress-fill" style="width:{{ attempt.percentage }}%;"></div></div>
+              <span class="mono" style="font-size:0.8rem;">{{ attempt.percentage }}%</span>
+            </div>
+          </td>
+          <td>
+            {% if attempt.percentage >= 85 %}<span class="badge badge-teal">{{ attempt.grade_label }}</span>
+            {% elif attempt.percentage >= 50 %}<span class="badge badge-amber">{{ attempt.grade_label }}</span>
+            {% else %}<span class="badge badge-coral">{{ attempt.grade_label }}</span>{% endif %}
+          </td>
+          <td style="color:var(--text-faint);">{{ attempt.submitted_at|date:"M j, Y" }}</td>
+          <td><a href="{% url 'student_result_detail' attempt.id %}" class="btn btn-ghost btn-sm">Review</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="glass-card empty-state"><div class="glyph">📊</div>No results yet — your scores will appear here after your first quiz.</div>
+{% endif %}
+{% endblock %}

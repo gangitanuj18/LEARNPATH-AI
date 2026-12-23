@@ -1,0 +1,274 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}LearnPath AI — Learning, Quiz & Assessment Platform{% endblock %}
+{% block body %}
+
+{% include 'core/_landing_nav.html' with active='home' %}
+
+<section class="hero" id="about">
+  <div>
+    <div class="eyebrow">● role-based learning, live</div>
+    <h1>One path from<br><span class="accent">lesson</span> to <span class="accent">result</span>.</h1>
+    <p class="lede">LearnPath AI connects teachers, students and administrators in a single system —
+      courses flow into quizzes, quizzes flow into scores, and every score lands exactly where it
+      needs to be seen. No spreadsheets. No dead links.</p>
+    <div class="cta-row">
+      <a href="{% url 'student_login' %}" class="btn btn-primary">I'm a Student →</a>
+      <a href="{% url 'teacher_login' %}" class="btn btn-amber">I'm a Teacher →</a>
+    </div>
+    <div class="stat-strip">
+      <div><div class="n mono">{{ stats.courses }}</div><div class="l">Active Courses</div></div>
+      <div><div class="n mono">{{ stats.teachers }}</div><div class="l">Teachers</div></div>
+      <div><div class="n mono">{{ stats.students }}</div><div class="l">Students</div></div>
+      <div><div class="n mono">{{ stats.quizzes }}</div><div class="l">Live Quizzes</div></div>
+    </div>
+  </div>
+
+  <div class="glass-card path-visual" style="padding:30px;">
+    <svg viewBox="0 0 460 380" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pathGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2dd4bf"/>
+          <stop offset="60%" stop-color="#818cf8"/>
+          <stop offset="100%" stop-color="#f5b841"/>
+        </linearGradient>
+      </defs>
+      <path d="M 40 60 C 140 30, 160 120, 90 150 C 20 180, 40 260, 130 260 C 220 260, 210 180, 300 170 C 380 162, 400 240, 350 300"
+            fill="none" stroke="url(#pathGrad)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+
+      <circle cx="40" cy="60" r="9" fill="#2dd4bf"/>
+      <circle cx="40" cy="60" r="16" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity="0.4"/>
+      <text x="62" y="55" class="path-node-label">Teacher creates course</text>
+      <text x="62" y="70" class="path-node-label" opacity="0.6">Python Programming</text>
+
+      <circle cx="90" cy="150" r="9" fill="#818cf8"/>
+      <text x="112" y="145" class="path-node-label">Quiz published</text>
+      <text x="112" y="160" class="path-node-label" opacity="0.6">Python Basics Test · 5 Qs</text>
+
+      <circle cx="130" cy="260" r="9" fill="#818cf8"/>
+      <text x="152" y="255" class="path-node-label">Student attempts</text>
+      <text x="152" y="270" class="path-node-label" opacity="0.6">Ananya S. · in progress</text>
+
+      <circle cx="300" cy="170" r="9" fill="#f5b841"/>
+      <text x="238" y="140" class="path-node-label">Auto-graded</text>
+
+      <circle cx="350" cy="300" r="11" fill="#f5b841"/>
+      <circle cx="350" cy="300" r="19" fill="none" stroke="#f5b841" stroke-width="1.5" opacity="0.5"/>
+      <text x="292" y="330" class="path-node-label" style="font-size:12px; fill:#f5b841;">Score: 8/10 · 80%</text>
+    </svg>
+    <div style="display:flex; justify-content:space-between; margin-top:6px; padding:0 4px;">
+      <span class="badge badge-teal">Course</span>
+      <span class="badge badge-indigo">Quiz</span>
+      <span class="badge badge-amber">Result</span>
+    </div>
+  </div>
+</section>
+
+<section class="role-section" id="roles">
+  <div class="section-title"><h2>For You — built around three roles, one shared path</h2></div>
+  <p class="section-sub">Whoever you are, here is the main goal of the platform for you, and exactly what you can do.</p>
+  <div class="role-grid">
+    <article class="glass-card role-tile">
+      <figure class="shot"><img src="{% static 'core/img/student-dashboard.jpg' %}" alt="Students dashboard" loading="lazy" width="1280" height="760" onerror="this.closest('figure').remove()"></figure>
+      <div class="role-body">
+        <div class="role-head"><span class="r-ico">🎓</span><h3>Students</h3></div>
+        <span class="badge badge-teal">Main objective</span>
+        <p class="role-main">Learn, get tested fairly and know exactly where you stand.</p>
+        <span class="badge badge-indigo">What you can do</span>
+        <ul class="detail-list">
+          <li>See only the courses, assignments and quizzes you are enrolled in</li>
+          <li>Take each quiz once and get an instant score with a per-question review</li>
+          <li>Compare how confident you feel with what your results prove (Learning Truth)</li>
+          <li>See which later courses are at risk if a basic course is weak (Domino Map)</li>
+          <li>Track every result in one place</li>
+        </ul>
+        <a href="{% url 'student_login' %}" class="btn btn-primary btn-sm">Student login →</a>
+      </div>
+    </article>
+    <article class="glass-card role-tile">
+      <figure class="shot"><img src="{% static 'core/img/teacher-dashboard.jpg' %}" alt="Teachers dashboard" loading="lazy" width="1280" height="760" onerror="this.closest('figure').remove()"></figure>
+      <div class="role-body">
+        <div class="role-head"><span class="r-ico">🧑‍🏫</span><h3>Teachers</h3></div>
+        <span class="badge badge-teal">Main objective</span>
+        <p class="role-main">Run your courses and quizzes without spreadsheets, and spot who needs help first.</p>
+        <span class="badge badge-indigo">What you can do</span>
+        <ul class="detail-list">
+          <li>Create courses and enroll students</li>
+          <li>Build multiple-choice quizzes, publish or unpublish them when ready</li>
+          <li>Publish assignments with due dates</li>
+          <li>Review every student's attempts and scores</li>
+          <li>Use Intervention priority to see which students need attention and why</li>
+        </ul>
+        <a href="{% url 'teacher_login' %}" class="btn btn-primary btn-sm">Teacher login →</a>
+      </div>
+    </article>
+    <article class="glass-card role-tile">
+      <figure class="shot"><img src="{% static 'core/img/admin-dashboard.jpg' %}" alt="Administrators dashboard" loading="lazy" width="1280" height="760" onerror="this.closest('figure').remove()"></figure>
+      <div class="role-body">
+        <div class="role-head"><span class="r-ico">🛠️</span><h3>Administrators</h3></div>
+        <span class="badge badge-teal">Main objective</span>
+        <p class="role-main">Keep the whole platform healthy from one place.</p>
+        <span class="badge badge-indigo">What you can do</span>
+        <ul class="detail-list">
+          <li>Monitor users, courses, quizzes and attempts on one overview</li>
+          <li>Read messages sent through the Contact page</li>
+          <li>Manage everything (users, courses, quizzes, results) in the Django admin</li>
+          <li>Role rules are enforced, so nobody can reach another role's pages</li>
+        </ul>
+        <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Admin login →</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="features-strip" id="features">
+  <div class="section-title"><h2>Features — what LearnPath AI can do</h2><a href="{% url 'features' %}" class="see-all">Open the full Features page →</a></div>
+  <p class="section-sub">Every function of the website is listed below. Click <b>See it</b> to open the real screen and the steps.</p>
+  <div class="feature-grid">
+    <article class="glass-card feature-card" id="feature-access">
+      <div class="f-icon">🔐</div>
+      <h4>Role-based access</h4>
+      <p class="f-tag">Every user sees only their own area.</p>
+      <p class="f-desc">Students, teachers and admins have separate dashboards. Opening another role's page redirects you with a "no permission" message.</p>
+      <span class="badge badge-indigo">How to try it</span>
+      <ol class="detail-steps">
+        <li>Log in with your role account</li>
+        <li>You land on your own dashboard automatically</li>
+        <li>Try another role's address: you are turned back</li>
+      </ol>
+      <div class="f-actions">
+        <a href="{% static 'core/img/student-dashboard.jpg' %}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm js-open-shot" data-title="Role-based access" data-tag="Every user sees only their own area." data-login="{% url 'login' %}" data-cta="Open login">🖼 See it</a>
+        <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Open login →</a>
+      </div>
+    </article>
+    <article class="glass-card feature-card" id="feature-grading">
+      <div class="f-icon">⚡</div>
+      <h4>Instant grading</h4>
+      <p class="f-tag">Scores appear the second a quiz is submitted.</p>
+      <p class="f-desc">Each answer is checked against the teacher's correct option. You get the total, the percentage and a review of every question.</p>
+      <span class="badge badge-indigo">How to try it</span>
+      <ol class="detail-steps">
+        <li>Open a published quiz from Quizzes</li>
+        <li>Answer every question and submit</li>
+        <li>See your score and which answers were right</li>
+      </ol>
+      <div class="f-actions">
+        <a href="{% static 'core/img/instant-grading.jpg' %}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm js-open-shot" data-title="Instant grading" data-tag="Scores appear the second a quiz is submitted." data-login="{% url 'student_login' %}" data-cta="Try as student">🖼 See it</a>
+        <a href="{% url 'student_login' %}" class="btn btn-primary btn-sm">Try as student →</a>
+      </div>
+    </article>
+    <article class="glass-card feature-card" id="feature-linked">
+      <div class="f-icon">🔗</div>
+      <h4>Course-linked quizzes</h4>
+      <p class="f-tag">Quizzes and assignments belong to a course.</p>
+      <p class="f-desc">A quiz is attached to a course. Only students enrolled in that course can open it, so nobody sees material that is not theirs.</p>
+      <span class="badge badge-indigo">How to try it</span>
+      <ol class="detail-steps">
+        <li>Teacher creates a course and enrolls students</li>
+        <li>Teacher builds and publishes a quiz for it</li>
+        <li>Enrolled students see it; others do not</li>
+      </ol>
+      <div class="f-actions">
+        <a href="{% static 'core/img/teacher-quizzes.jpg' %}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm js-open-shot" data-title="Course-linked quizzes" data-tag="Quizzes and assignments belong to a course." data-login="{% url 'teacher_login' %}" data-cta="Try as teacher">🖼 See it</a>
+        <a href="{% url 'teacher_login' %}" class="btn btn-primary btn-sm">Try as teacher →</a>
+      </div>
+    </article>
+    <article class="glass-card feature-card" id="feature-integrity">
+      <div class="f-icon">🛡️</div>
+      <h4>Exam integrity</h4>
+      <p class="f-tag">Fair quizzes with automatic warnings.</p>
+      <p class="f-desc">During a quiz, switching tabs, copy, paste, right-click, long idle time or pressing Esc is recorded. After 3 warnings the quiz is submitted automatically.</p>
+      <span class="badge badge-indigo">How to try it</span>
+      <ol class="detail-steps">
+        <li>Start a quiz as a student</li>
+        <li>Right-click or switch tab: a warning appears</li>
+        <li>On the 3rd warning the quiz is submitted</li>
+      </ol>
+      <div class="f-actions">
+        <a href="{% static 'core/img/exam-integrity.jpg' %}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm js-open-shot" data-title="Exam integrity" data-tag="Fair quizzes with automatic warnings." data-login="{% url 'student_login' %}" data-cta="Try as student">🖼 See it</a>
+        <a href="{% url 'student_login' %}" class="btn btn-primary btn-sm">Try as student →</a>
+      </div>
+    </article>
+    <article class="glass-card feature-card" id="feature-truth">
+      <div class="f-icon">🧠</div>
+      <h4>Learning Truth</h4>
+      <p class="f-tag">Confidence compared with proof.</p>
+      <p class="f-desc">You rate your own confidence for a course. LearnPath compares it with your quiz results and labels it: Verified, Hidden strength, Theory only or Needs validation, with a suggested next step.</p>
+      <span class="badge badge-indigo">How to try it</span>
+      <ol class="detail-steps">
+        <li>Open Learning Truth</li>
+        <li>Move the confidence slider and update</li>
+        <li>Read the status and the Reality Check advice</li>
+      </ol>
+      <div class="f-actions">
+        <a href="{% static 'core/img/learning-truth.jpg' %}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm js-open-shot" data-title="Learning Truth" data-tag="Confidence compared with proof." data-login="{% url 'student_login' %}" data-cta="Try as student">🖼 See it</a>
+        <a href="{% url 'student_login' %}" class="btn btn-primary btn-sm">Try as student →</a>
+      </div>
+    </article>
+    <article class="glass-card feature-card" id="feature-domino">
+      <div class="f-icon">🌐</div>
+      <h4>Academic Domino Map</h4>
+      <p class="f-tag">See how one weak course affects the next ones.</p>
+      <p class="f-desc">Courses can depend on each other (for example Python before Django). If a basic course is weak, the map shows which later courses are at risk.</p>
+      <span class="badge badge-indigo">How to try it</span>
+      <ol class="detail-steps">
+        <li>Open Domino Map</li>
+        <li>Look at each course's status</li>
+        <li>See the downstream courses it could affect</li>
+      </ol>
+      <div class="f-actions">
+        <a href="{% static 'core/img/domino-map.jpg' %}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm js-open-shot" data-title="Academic Domino Map" data-tag="See how one weak course affects the next ones." data-login="{% url 'student_login' %}" data-cta="Try as student">🖼 See it</a>
+        <a href="{% url 'student_login' %}" class="btn btn-primary btn-sm">Try as student →</a>
+      </div>
+    </article>
+    <article class="glass-card feature-card" id="feature-priority">
+      <div class="f-icon">🚩</div>
+      <h4>Intervention priority</h4>
+      <p class="f-tag">Teachers see who needs help first.</p>
+      <p class="f-desc">Students are ranked by a priority score from their Learning Truth status, low quiz results, overdue assignments and downstream impact, each with the reasons.</p>
+      <span class="badge badge-indigo">How to try it</span>
+      <ol class="detail-steps">
+        <li>Open Intervention priority</li>
+        <li>Read the ranked list and reasons</li>
+        <li>Contact or support the top students first</li>
+      </ol>
+      <div class="f-actions">
+        <a href="{% static 'core/img/intervention.jpg' %}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm js-open-shot" data-title="Intervention priority" data-tag="Teachers see who needs help first." data-login="{% url 'teacher_login' %}" data-cta="Try as teacher">🖼 See it</a>
+        <a href="{% url 'teacher_login' %}" class="btn btn-primary btn-sm">Try as teacher →</a>
+      </div>
+    </article>
+    <article class="glass-card feature-card" id="feature-admin">
+      <div class="f-icon">📈</div>
+      <h4>Admin overview</h4>
+      <p class="f-tag">The whole platform on one screen.</p>
+      <p class="f-desc">Admins see totals for users, courses, quizzes and attempts, the newest sign-ups and results, and any messages sent from the Contact page.</p>
+      <span class="badge badge-indigo">How to try it</span>
+      <ol class="detail-steps">
+        <li>Log in as admin</li>
+        <li>Read the overview and Contact messages</li>
+        <li>Open the Django admin for full management</li>
+      </ol>
+      <div class="f-actions">
+        <a href="{% static 'core/img/admin-dashboard.jpg' %}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm js-open-shot" data-title="Admin overview" data-tag="The whole platform on one screen." data-login="{% url 'login' %}" data-cta="Open login">🖼 See it</a>
+        <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Open login →</a>
+      </div>
+    </article>
+  </div>
+  <div style="text-align:center; margin-top:34px;">
+    <a href="{% url 'register' %}" class="btn btn-primary">Create a free account →</a>
+    <a href="{% url 'contact' %}" class="btn btn-ghost" style="margin-left:10px;">Questions? Contact us</a>
+  </div>
+</section>
+
+<dialog id="shot-dialog" class="shot-dialog" aria-labelledby="shot-title">
+  <div class="shot-head"><div><h3 id="shot-title"></h3><p id="shot-tag"></p></div><button type="button" class="btn btn-ghost btn-sm" id="shot-close" aria-label="Close">✕ Close</button></div>
+  <img id="shot-img" alt="">
+  <div class="shot-foot"><a id="shot-login" class="btn btn-primary btn-sm" href="#">Try it →</a></div>
+</dialog>
+
+<footer class="landing-footer" id="contact">
+  <span>© {% now "Y" %} LearnPath AI · Smart Learning, Quiz & Assessment Management</span>
+  <span><a href="{% url 'contact' %}">Contact us</a> · Built on Django</span>
+</footer>
+
+{% endblock %}

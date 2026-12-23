@@ -1,0 +1,101 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}Teacher Dashboard — LearnPath AI{% endblock %}
+{% block page_greeting %}Hi {{ user.first_name|default:user.username }} 👋{% endblock %}
+{% block page_sub %}Your courses, quizzes and student activity{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid grid-4" style="margin-bottom:28px;">
+  <div class="glass-card stat-card">
+    <div class="stat-icon" style="background:var(--teal-soft); color:var(--teal);">📚</div>
+    <div class="stat-value">{{ stats.courses }}</div>
+    <div class="stat-label">Courses Taught</div>
+  </div>
+  <div class="glass-card stat-card">
+    <div class="stat-icon" style="background:var(--indigo-soft); color:var(--indigo);">📝</div>
+    <div class="stat-value">{{ stats.quizzes }}</div>
+    <div class="stat-label">Quizzes Created</div>
+  </div>
+  <div class="glass-card stat-card">
+    <div class="stat-icon" style="background:var(--amber-soft); color:var(--amber);">✅</div>
+    <div class="stat-value">{{ stats.published_quizzes }}</div>
+    <div class="stat-label">Published Quizzes</div>
+  </div>
+  <div class="glass-card stat-card">
+    <div class="stat-icon" style="background:rgba(52,211,153,0.15); color:var(--success);">👥</div>
+    <div class="stat-value">{{ stats.students }}</div>
+    <div class="stat-label">Students Reached</div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="align-items:start;">
+  <div class="glass-card" style="padding:24px;">
+    <div class="section-title">
+      <h2>My courses</h2>
+      <a href="{% url 'teacher_courses' %}" class="see-all">View all →</a>
+    </div>
+    {% if courses %}
+      {% for c in courses %}
+        <div class="list-row">
+          <div class="stat-icon" style="background:var(--teal-soft); font-size:1.1rem;">{{ c.icon }}</div>
+          <div style="flex:1;">
+            <div style="font-weight:600;">{{ c.course_name }}</div>
+            <div style="font-size:0.8rem; color:var(--text-faint);">{{ c.student_count }} students · {{ c.quiz_count }} quizzes</div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state"><div class="glyph">📚</div>No courses yet. <a href="{% url 'teacher_course_create' %}">Create your first course →</a></div>
+    {% endif %}
+  </div>
+
+  <div class="glass-card" style="padding:24px;">
+    <div class="section-title">
+      <h2>My quizzes</h2>
+      <a href="{% url 'teacher_quizzes' %}" class="see-all">Manage →</a>
+    </div>
+    {% if quizzes %}
+      {% for q in quizzes %}
+        <div class="list-row">
+          <div style="flex:1;">
+            <div style="font-weight:600;">{{ q.title }}</div>
+            <div style="font-size:0.8rem; color:var(--text-faint);">{{ q.course.course_name }} · {{ q.question_count }} questions</div>
+          </div>
+          {% if q.is_published %}<span class="badge badge-teal">Published</span>{% else %}<span class="badge badge-muted">Draft</span>{% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state"><div class="glyph">📝</div>You haven't created a quiz yet.<br><a href="{% url 'quiz_create' %}" class="btn btn-primary btn-sm" style="margin-top:12px;">Create your first quiz →</a></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="glass-card" style="padding:24px; margin-top:20px;">
+  <div class="section-title">
+    <h2>Recent submissions</h2>
+    <a href="{% url 'teacher_results' %}" class="see-all">View all results →</a>
+  </div>
+  {% if recent_attempts %}
+    <div class="table-wrap">
+      <table class="glass-table">
+        <thead><tr><th>Student</th><th>Quiz</th><th>Score</th><th>Percentage</th><th>Submitted</th></tr></thead>
+        <tbody>
+          {% for attempt in recent_attempts %}
+          <tr>
+            <td style="display:flex; align-items:center; gap:10px;">
+              <div class="avatar-chip" style="width:30px; height:30px; font-size:0.7rem; background:{{ attempt.student.avatar_color }};">{{ attempt.student.initials }}</div>
+              {{ attempt.student.get_full_name|default:attempt.student.username }}
+            </td>
+            <td>{{ attempt.quiz.title }}</td>
+            <td class="mono">{{ attempt.score }}/{{ attempt.total_questions }}</td>
+            <td class="mono">{{ attempt.percentage }}%</td>
+            <td style="color:var(--text-faint);">{{ attempt.submitted_at|date:"M j, Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><div class="glyph">📊</div>No student submissions yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

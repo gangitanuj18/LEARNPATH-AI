@@ -1,0 +1,43 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}Assignments — LearnPath AI{% endblock %}
+{% block page_greeting %}Assignments{% endblock %}
+{% block page_sub %}Publish coursework to your enrolled students{% endblock %}
+{% block dashboard_content %}
+
+<div class="grid grid-2" style="align-items:start; gap:24px;">
+  <div class="glass-card" style="padding:28px;">
+    <h2 style="font-size:1.05rem; margin-bottom:16px;">New assignment</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="field"><label for="id_title">Title</label>{{ form.title }}{{ form.title.errors }}</div>
+      <div class="field"><label for="id_course">Course</label>{{ form.course }}{{ form.course.errors }}</div>
+      <div class="field"><label for="id_due_date">Due date</label>{{ form.due_date }}{{ form.due_date.errors }}</div>
+      <div class="field"><label for="id_description">Description</label>{{ form.description }}{{ form.description.errors }}</div>
+      <div class="field"><label for="id_instructions">Instructions</label>{{ form.instructions }}{{ form.instructions.errors }}</div>
+      <button type="submit" class="btn btn-primary btn-block">+ Publish assignment</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="section-title"><h2>Published assignments</h2></div>
+    {% if assignments %}
+      <div class="glass-card" style="padding:8px 20px;">
+        {% for a in assignments %}
+        <div class="list-row">
+          <div style="flex:1;">
+            <div style="font-weight:600;">{{ a.title }}</div>
+            <div style="font-size:0.8rem; color:var(--text-faint);">{{ a.course.course_name }} · Due {{ a.due_date|date:"M j, Y" }}</div>
+          </div>
+          <form method="post" action="{% url 'assignment_delete' a.id %}" onsubmit="return confirm('Delete this assignment?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="glass-card empty-state"><div class="glyph">📋</div>No assignments published yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

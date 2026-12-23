@@ -1,0 +1,57 @@
+{% extends "core/base.html" %}
+{% block title %}Contact — LearnPath AI{% endblock %}
+{% block body %}
+{% include 'core/_landing_nav.html' with active='contact' %}
+
+<header class="page-hero">
+  <span class="eyebrow">● we read every message</span>
+  <h1>Contact <span class="accent">us</span></h1>
+  <p class="lede">Questions, feedback, or a problem with your account? Send a message and an administrator will read it. For quick answers, see the common questions first.</p>
+</header>
+
+<div class="contact-layout">
+  <div class="contact-side">
+    <div class="glass-card contact-info">
+      <h3>How to reach us</h3>
+      <ul class="detail-list">
+        <li><b>This form</b> — fastest. Your message appears on the admin dashboard.</li>
+        <li><b>Email:</b> <a href="mailto:contact@learnpath.ai">contact@learnpath.ai</a></li>
+        <li><b>Already have an account?</b> Your name and email are filled in for you.</li>
+      </ul>
+      <h3 style="margin-top:18px;">Quick links</h3>
+      <div class="chip-row">
+        <a class="chip" href="{% url 'features' %}">✨ Features</a>
+        <a class="chip" href="{% url 'login' %}">🔑 Log in</a>
+        <a class="chip" href="{% url 'register' %}">📝 Register</a>
+      </div>
+    </div>
+    <div class="glass-card faq">
+      <h3>Common questions</h3>
+      <details open><summary>I forgot my password.</summary><p>Choose "Contact us" with your username in the message. An administrator can reset it in the Django admin.</p></details>
+      <details><summary>Why can't I see a quiz?</summary><p>Quizzes appear only when your teacher has published them and enrolled you in that course. Ask your teacher to enroll you.</p></details>
+      <details><summary>Can I retake a quiz?</summary><p>No. Each quiz can be attempted once so results stay fair. Ask your teacher if there was a problem.</p></details>
+      <details><summary>The quiz submitted by itself.</summary><p>After 3 exam-integrity warnings (tab switch, copy/paste, right-click, idle, Esc) the quiz is submitted automatically.</p></details>
+      <details><summary>How do I become a teacher?</summary><p>Register and choose "Teacher" as your role.</p></details>
+    </div>
+  </div>
+
+  <div class="glass-card contact-form-card">
+    <h3>Send a message</h3>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+      <div class="field"><label for="id_name">Your name</label>{{ form.name }}{{ form.name.errors }}</div>
+      <div class="field"><label for="id_email">Email address</label>{{ form.email }}{{ form.email.errors }}</div>
+      <div class="field"><label for="id_subject">Subject</label>{{ form.subject }}{{ form.subject.errors }}</div>
+      <div class="field"><label for="id_message">Message</label>{{ form.message }}{{ form.message.errors }}</div>
+      <div class="hp-field" aria-hidden="true">{{ form.website }}</div>
+      <button type="submit" class="btn btn-primary btn-block">Send message →</button>
+    </form>
+  </div>
+</div>
+
+<footer class="landing-footer">
+  <span>© {% now "Y" %} LearnPath AI</span>
+  <span><a href="{% url 'home' %}">Home</a> · <a href="{% url 'features' %}">Features</a></span>
+</footer>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}My Courses — LearnPath AI{% endblock %}
+{% block page_greeting %}My Courses{% endblock %}
+{% block page_sub %}Courses you're assigned to teach{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+  <div><div class="eyebrow">Teaching</div><h1>My Courses</h1><p>{{ courses|length }} course{{ courses|length|pluralize }} assigned to you</p></div>
+  <a href="{% url 'teacher_course_create' %}" class="btn btn-primary btn-sm">+ Create course</a>
+</div>
+
+{% if courses %}
+<div class="grid grid-3">
+  {% for c in courses %}
+  <div class="glass-card" style="padding:24px;">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+      <div class="stat-icon" style="background:var(--teal-soft); font-size:1.3rem;">{{ c.icon }}</div>
+      <h3 style="font-size:1.05rem; margin:0;">{{ c.course_name }}</h3>
+    </div>
+    <p style="font-size:0.87rem; min-height:44px;">{{ c.description|truncatewords:18 }}</p>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <span class="badge badge-indigo">{{ c.n_students }} students</span>
+      <span class="badge badge-amber">{{ c.n_quizzes }} quizzes</span>
+    </div>
+    <form method="post" action="{% url 'teacher_course_enroll' c.id %}" style="margin-top:14px; display:flex; gap:8px;">
+      {% csrf_token %}
+      <select name="student_id" class="glass-input" required style="flex:1;">
+        <option value="">Enroll a student...</option>
+        {% for student in available_students %}
+          <option value="{{ student.id }}">{{ student.get_full_name|default:student.username }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-ghost btn-sm">Enroll</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="glass-card empty-state"><div class="glyph">📚</div>No courses assigned to you yet.</div>
+{% endif %}
+{% endblock %}

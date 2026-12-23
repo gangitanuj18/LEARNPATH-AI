@@ -1,0 +1,17 @@
+{# Top menu shared by the home, Features and Contact pages. Pass active="features" / "contact" / "home". #}
+<nav class="landing-nav">
+  <a href="{% url 'home' %}" style="display:flex; align-items:center; gap:10px;">
+    <div class="mark" style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--indigo));display:flex;align-items:center;justify-content:center;">🧭</div>
+    <span style="font-family:var(--font-display); font-weight:700; font-size:1.05rem;">LearnPath AI</span>
+  </a>
+  <div class="links">
+    <a href="{% url 'home' %}#about">About</a>
+    <a href="{% url 'home' %}#roles">For You</a>
+    <a href="{% url 'features' %}" class="{% if active == 'features' %}active{% endif %}">Features</a>
+    <a href="{% url 'contact' %}" class="{% if active == 'contact' %}active{% endif %}">Contact</a>
+  </div>
+  <div style="display:flex; gap:12px;">
+    <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Log in</a>
+    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Get started</a>
+  </div>
+</nav>

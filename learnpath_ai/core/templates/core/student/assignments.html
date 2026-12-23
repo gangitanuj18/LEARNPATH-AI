@@ -1,0 +1,29 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}Assignments — LearnPath AI{% endblock %}
+{% block page_greeting %}Assignments{% endblock %}
+{% block page_sub %}Work due across your enrolled courses{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+  <div><div class="eyebrow">Coursework</div><h1>Assignments</h1><p>{{ assignments|length }} assignment{{ assignments|length|pluralize }} across your courses</p></div>
+</div>
+
+{% if assignments %}
+<div class="glass-card" style="padding:8px 24px;">
+  {% for a in assignments %}
+  <div class="list-row">
+    <div class="stat-icon" style="background:var(--indigo-soft); color:var(--indigo);">📋</div>
+    <div style="flex:1;">
+      <div style="font-weight:600;">{{ a.title }}</div>
+      <div style="font-size:0.82rem; color:var(--text-faint);">{{ a.course.course_name }} · {{ a.description|truncatewords:16 }}</div>
+      {% if a.instructions %}<div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">📎 {{ a.instructions|truncatewords:20 }}</div>{% endif %}
+    </div>
+    <span class="badge {% if a.is_overdue %}badge-coral{% else %}badge-amber{% endif %}">
+      {% if a.is_overdue %}Overdue{% else %}Due{% endif %} {{ a.due_date|date:"M j, Y" }}
+    </span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="glass-card empty-state"><div class="glyph">📋</div>No assignments have been posted to your courses yet.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}Create Course — LearnPath AI{% endblock %}
+{% block page_greeting %}Create Course{% endblock %}
+{% block page_sub %}Add a course that you will teach{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+  <div><div class="eyebrow">Teaching</div><h1>New Course</h1><p>Create a course and start adding quizzes and assignments.</p></div>
+  <a href="{% url 'teacher_courses' %}" class="btn btn-ghost btn-sm">← Back to courses</a>
+</div>
+<div class="glass-card" style="max-width:720px; padding:28px;">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div style="font-size:.78rem;color:var(--text-faint);margin-top:5px;">{{ field.help_text }}</div>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary btn-block">+ Create course</button>
+  </form>
+</div>
+{% endblock %}

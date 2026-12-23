@@ -1,0 +1,163 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}{{ quiz.title }} — LearnPath AI{% endblock %}
+{% block page_greeting %}{{ quiz.title }}{% endblock %}
+{% block page_sub %}{{ quiz.course.course_name }} · {{ questions|length }} questions · {{ quiz.time_limit_minutes }} min{% endblock %}
+{% block dashboard_content %}
+<div id="integrity-warning" style="display:none; max-width:760px; margin:0 auto 16px; padding:14px 18px; border-radius:12px; background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.35); font-size:.9rem;"></div>
+<div style="max-width:760px; margin:0 auto;">
+  <div class="quiz-progress-bar">{% for q in questions %}<span></span>{% endfor %}</div>
+  <form method="post" id="quiz-form">
+    {% csrf_token %}
+    {% for question in questions %}
+      <div class="glass-card question-card">
+        <div class="q-index">Question {{ forloop.counter }} of {{ questions|length }}</div>
+        <div class="q-text">{{ question.question_text }}</div>
+        <div class="option-list">
+          {% for letter, text in question.options %}
+          <label class="option-item"><input type="radio" name="question_{{ question.id }}" value="{{ letter }}" required><span class="letter">{{ letter }}</span><span>{{ text }}</span></label>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+    <div class="glass-card" style="padding:20px 24px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:0.85rem; color:var(--text-faint);">Answer every question, then submit. Results are calculated instantly.</span>
+      <button type="submit" class="btn btn-primary">Submit quiz →</button>
+    </div>
+  </form>
+</div>
+<script>
+(() => {
+  const form = document.getElementById('quiz-form');
+  const notice = document.getElementById('integrity-warning');
+  const endpoint = "{% url 'record_exam_violation' quiz.id %}";
+  const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+  const IDLE_LIMIT_MS = 3 * 60 * 1000;   // 3 minutes idle triggers a warning
+  const ESC_GRACE_MS = 15 * 1000;        // 15 seconds to return after pressing Esc
+
+  let submitting = false;
+  let recording = false;
+  let lastType = null;
+  let lastAt = 0;
+  let lastActivityAt = Date.now();
+  let escCountdownTimer = null;
+  let escDeadline = null;
+
+  function show(message) {
+    notice.textContent = message;
+    notice.style.display = 'block';
+  }
+
+  function submitQuiz() {
+    if (!submitting) {
+      submitting = true;
+      form.submit();
+    }
+  }
+
+  // POSTs a violation to the server, shows the resulting warning, and
+  // auto-submits once the student has hit the 3-strike limit.
+  async function violation(type) {
+    if (submitting || recording) return;
+
+    // Debounce: the same violation type firing twice within 1.2s (e.g. a
+    // 'blur' and 'visibilitychange' event from the same tab-switch) only
+    // counts once.
+    const now = Date.now();
+    if (type === lastType && now - lastAt < 1200) return;
+    lastType = type;
+    lastAt = now;
+    recording = true;
+
+    const data = new URLSearchParams({ violation_type: type, csrfmiddlewaretoken: csrf });
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': csrf },
+        body: data,
+      });
+      const result = await response.json();
+      if (!response.ok) return;
+
+      if (result.auto_submit) {
+        show('Maximum integrity warnings reached. Your quiz is being submitted automatically.');
+        setTimeout(submitQuiz, 1200);
+      } else {
+        show(`⚠ Exam Integrity Warning (${result.warning_count}/${result.warning_limit}): suspicious activity recorded. Please remain on the quiz screen.`);
+      }
+    } finally {
+      recording = false;
+    }
+  }
+
+  // --- Tab switching / window blur -----------------------------------------
+  document.addEventListener('visibilitychange', () => { if (document.hidden) violation('TAB_SWITCH'); });
+  window.addEventListener('blur', () => violation('TAB_SWITCH'));
+
+  // --- Copy / paste / right-click -------------------------------------------
+  document.addEventListener('copy', e => { e.preventDefault(); violation('COPY'); });
+  document.addEventListener('paste', e => { e.preventDefault(); violation('PASTE'); });
+  document.addEventListener('contextmenu', e => { e.preventDefault(); violation('RIGHT_CLICK'); });
+
+  // --- Idle detection: 3+ minutes with no mouse/keyboard/scroll activity ----
+  ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+    document.addEventListener(evt, () => { lastActivityAt = Date.now(); }, { passive: true });
+  });
+  setInterval(() => {
+    if (submitting) return;
+    if (Date.now() - lastActivityAt >= IDLE_LIMIT_MS) {
+      violation('IDLE_TIMEOUT');
+      lastActivityAt = Date.now(); // reset the idle clock after warning
+    }
+  }, 5000);
+
+  // --- Escape key / fullscreen exit: 15-second grace period, then auto-submit
+  function cancelEscCountdown() {
+    if (escCountdownTimer) {
+      clearInterval(escCountdownTimer);
+      escCountdownTimer = null;
+      escDeadline = null;
+    }
+  }
+
+  function startEscCountdown() {
+    if (submitting || escCountdownTimer) return; // already counting down
+    violation('ESC_KEY');
+    escDeadline = Date.now() + ESC_GRACE_MS;
+
+    escCountdownTimer = setInterval(() => {
+      const secondsLeft = Math.ceil((escDeadline - Date.now()) / 1000);
+      if (secondsLeft <= 0) {
+        cancelEscCountdown();
+        show('You did not return to the quiz in time. Submitting automatically.');
+        submitQuiz();
+        return;
+      }
+      show(`⚠ You left the quiz screen. Return within ${secondsLeft}s or it will submit automatically.`);
+    }, 250);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      startEscCountdown();
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      startEscCountdown();
+    } else {
+      // Student re-entered fullscreen in time — cancel the countdown.
+      cancelEscCountdown();
+      lastActivityAt = Date.now();
+    }
+  });
+
+  // Coming back to the tab/window also cancels a running Esc countdown.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) cancelEscCountdown();
+  });
+  window.addEventListener('focus', () => cancelEscCountdown());
+})();
+</script>
+{% endblock %}

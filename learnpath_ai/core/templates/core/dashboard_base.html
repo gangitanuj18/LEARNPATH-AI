@@ -1,0 +1,80 @@
+{% extends "core/base.html" %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar glass-nav">
+    <div class="sidebar-brand">
+      <div class="mark">🧭</div>
+      <div>
+        <div class="name">LearnPath AI</div>
+        <div class="role-tag">
+          {% if user.is_admin_role %}Administrator{% elif user.is_teacher %}Teacher{% else %}Student{% endif %} console
+        </div>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      {% if user.is_teacher %}
+        <a href="{% url 'teacher_dashboard' %}" class="{% if active_nav == 'dashboard' %}active{% endif %}"><span class="ic">🏠</span> Dashboard</a>
+        <a href="{% url 'teacher_courses' %}" class="{% if active_nav == 'courses' %}active{% endif %}"><span class="ic">📚</span> My Courses</a>
+        <a href="{% url 'teacher_quizzes' %}" class="{% if active_nav == 'quizzes' %}active{% endif %}"><span class="ic">📝</span> Quiz Builder</a>
+        <a href="{% url 'teacher_assignments' %}" class="{% if active_nav == 'assignments' %}active{% endif %}"><span class="ic">📋</span> Assignments</a>
+        <a href="{% url 'teacher_results' %}" class="{% if active_nav == 'results' %}active{% endif %}"><span class="ic">📊</span> Student Results</a>
+        <a href="{% url 'teacher_intervention_priority' %}" class="{% if active_nav == 'intervention' %}active{% endif %}"><span class="ic">👨‍🏫</span> Intervention Priority</a>
+      {% elif user.is_admin_role %}
+        <a href="{% url 'admin_dashboard' %}" class="{% if active_nav == 'dashboard' %}active{% endif %}"><span class="ic">🏠</span> Overview</a>
+        <a href="/admin/core/user/" class="{% if active_nav == 'users' %}active{% endif %}"><span class="ic">👥</span> Manage Users</a>
+        <a href="/admin/core/course/" class="{% if active_nav == 'courses' %}active{% endif %}"><span class="ic">📚</span> Manage Courses</a>
+        <a href="/admin/core/quiz/" class="{% if active_nav == 'quizzes' %}active{% endif %}"><span class="ic">📝</span> Manage Quizzes</a>
+        <a href="/admin/core/assignment/" class="{% if active_nav == 'assignments' %}active{% endif %}"><span class="ic">📋</span> Manage Assignments</a>
+        <a href="/admin/core/quizattempt/" class="{% if active_nav == 'results' %}active{% endif %}"><span class="ic">📊</span> All Results</a>
+        <a href="/admin/"><span class="ic">⚙️</span> Django Admin</a>
+      {% else %}
+        <a href="{% url 'student_dashboard' %}" class="{% if active_nav == 'dashboard' %}active{% endif %}"><span class="ic">🏠</span> Dashboard</a>
+        <a href="{% url 'student_courses' %}" class="{% if active_nav == 'courses' %}active{% endif %}"><span class="ic">📚</span> My Courses</a>
+        <a href="{% url 'student_assignments' %}" class="{% if active_nav == 'assignments' %}active{% endif %}"><span class="ic">📋</span> Assignments</a>
+        <a href="{% url 'student_quizzes' %}" class="{% if active_nav == 'quizzes' %}active{% endif %}"><span class="ic">📝</span> Quizzes</a>
+        <a href="{% url 'student_results' %}" class="{% if active_nav == 'results' %}active{% endif %}"><span class="ic">📊</span> Results</a>
+        <a href="{% url 'learning_truth' %}" class="{% if active_nav == 'learning_truth' %}active{% endif %}"><span class="ic">🧠</span> Learning Truth</a>
+        <a href="{% url 'academic_domino_map' %}" class="{% if active_nav == 'domino' %}active{% endif %}"><span class="ic">🕸️</span> Domino Map</a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="{% url 'logout' %}" class="btn btn-ghost btn-block btn-sm">⎋ Log out</a>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar glass-topbar">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="menu-toggle btn btn-ghost btn-sm" aria-label="Toggle menu">☰</button>
+        <div>
+          <div class="greeting">{% block page_greeting %}Welcome back{% endblock %}</div>
+          <div class="sub">{% block page_sub %}{% now "l, F j" %}{% endblock %}</div>
+        </div>
+      </div>
+      <div class="topbar-user">
+        <div style="text-align:right;">
+          <div style="font-size:0.86rem; font-weight:600;">{{ user.get_full_name|default:user.username }}</div>
+          <div style="font-size:0.74rem; color:var(--text-faint);">{{ user.email }}</div>
+        </div>
+        <div class="avatar-chip" style="background:{{ user.avatar_color|default:'#2DD4BF' }};">{{ user.initials }}</div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+              {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}✕{% else %}ℹ{% endif %}
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block dashboard_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

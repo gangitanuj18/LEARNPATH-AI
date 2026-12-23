@@ -1,0 +1,32 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}Quizzes — LearnPath AI{% endblock %}
+{% block page_greeting %}Quizzes{% endblock %}
+{% block page_sub %}Assigned through the courses you're enrolled in{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+  <div><div class="eyebrow">Assessments</div><h1>Your Quizzes</h1><p>{{ quizzes|length }} quiz{{ quizzes|length|pluralize:"zes" }} available</p></div>
+</div>
+
+{% if quizzes %}
+<div class="grid grid-3">
+  {% for quiz in quizzes %}
+  <div class="glass-card" style="padding:22px; display:flex; flex-direction:column; gap:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <span class="badge badge-indigo">{{ quiz.course.course_name }}</span>
+      {% if quiz.attempt %}<span class="badge badge-teal">✓ Completed</span>{% else %}<span class="badge badge-amber">Pending</span>{% endif %}
+    </div>
+    <h3 style="font-size:1.05rem; margin:0;">{{ quiz.title }}</h3>
+    <p style="font-size:0.85rem; margin:0;">{{ quiz.description|truncatewords:14 }}</p>
+    <div style="font-size:0.78rem; color:var(--text-faint);">{{ quiz.question_count }} questions · {{ quiz.time_limit_minutes }} min</div>
+    {% if quiz.attempt %}
+      <a href="{% url 'student_result_detail' quiz.attempt.id %}" class="btn btn-ghost btn-sm btn-block">View result ({{ quiz.attempt.percentage }}%)</a>
+    {% else %}
+      <a href="{% url 'quiz_attempt' quiz.id %}" class="btn btn-primary btn-sm btn-block">Start quiz →</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="glass-card empty-state"><div class="glyph">📝</div>No quizzes have been published to your courses yet.</div>
+{% endif %}
+{% endblock %}

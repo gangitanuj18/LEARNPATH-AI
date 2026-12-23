@@ -1,0 +1,49 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}Quiz Builder — LearnPath AI{% endblock %}
+{% block page_greeting %}Quiz Builder{% endblock %}
+{% block page_sub %}Create, edit and publish your quizzes{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+  <div><div class="eyebrow">Assessments</div><h1>My Quizzes</h1><p>{{ quizzes|length }} quiz{{ quizzes|length|pluralize:"zes" }} created</p></div>
+  <a href="{% url 'quiz_create' %}" class="btn btn-primary">+ Create quiz</a>
+</div>
+
+{% if quizzes %}
+<div class="glass-card">
+  <div class="table-wrap">
+    <table class="glass-table">
+      <thead><tr><th>Quiz</th><th>Course</th><th>Questions</th><th>Avg. score</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for quiz in quizzes %}
+        <tr>
+          <td style="font-weight:600;">{{ quiz.title }}</td>
+          <td style="color:var(--text-muted);">{{ quiz.course.course_name }}</td>
+          <td class="mono">{{ quiz.question_count }}</td>
+          <td class="mono">{{ quiz.average_score_pct }}%</td>
+          <td>{% if quiz.is_published %}<span class="badge badge-teal">Published</span>{% else %}<span class="badge badge-muted">Draft</span>{% endif %}</td>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="{% url 'quiz_questions' quiz.id %}" class="btn btn-ghost btn-sm">Questions</a>
+              <a href="{% url 'quiz_edit' quiz.id %}" class="btn btn-ghost btn-sm">Edit</a>
+              <form method="post" action="{% url 'quiz_publish_toggle' quiz.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if quiz.is_published %}btn-ghost{% else %}btn-amber{% endif %}">
+                  {% if quiz.is_published %}Unpublish{% else %}Publish{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{% url 'quiz_delete' quiz.id %}" style="display:inline;" onsubmit="return confirm('Delete this quiz permanently?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="glass-card empty-state"><div class="glyph">📝</div>You haven't created any quizzes yet.<br><a href="{% url 'quiz_create' %}" class="btn btn-primary btn-sm" style="margin-top:14px;">Create your first quiz →</a></div>
+{% endif %}
+{% endblock %}

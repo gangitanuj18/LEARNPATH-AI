@@ -1,0 +1,32 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}My Courses — LearnPath AI{% endblock %}
+{% block page_greeting %}My Courses{% endblock %}
+{% block page_sub %}Every course you're enrolled in{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+  <div><div class="eyebrow">Learning</div><h1>My Courses</h1><p>{{ enrollments|length }} course{{ enrollments|length|pluralize }} enrolled</p></div>
+</div>
+
+{% if enrollments %}
+<div class="grid grid-3">
+  {% for e in enrollments %}
+  <div class="glass-card" style="padding:24px;">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+      <div class="stat-icon" style="background:var(--teal-soft); font-size:1.3rem;">{{ e.course.icon }}</div>
+      <div>
+        <h3 style="font-size:1.05rem; margin:0;">{{ e.course.course_name }}</h3>
+        <div style="font-size:0.78rem; color:var(--text-faint);">Taught by {{ e.course.teacher.get_full_name|default:"TBD" }}</div>
+      </div>
+    </div>
+    <p style="font-size:0.87rem; min-height:44px;">{{ e.course.description|truncatewords:18 }}</p>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <span class="badge badge-indigo">{{ e.course.published_quizzes.count }} quizzes</span>
+      <span class="badge badge-muted">Enrolled {{ e.enrollment_date|date:"M Y" }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="glass-card empty-state"><div class="glyph">📚</div>You're not enrolled in any courses yet. Ask your administrator to enroll you.</div>
+{% endif %}
+{% endblock %}

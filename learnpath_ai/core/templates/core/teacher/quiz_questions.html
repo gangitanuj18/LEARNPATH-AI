@@ -1,0 +1,57 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}{{ quiz.title }} — Questions{% endblock %}
+{% block page_greeting %}{{ quiz.title }}{% endblock %}
+{% block page_sub %}{{ quiz.course.course_name }} · {{ questions|length }} question{{ questions|length|pluralize }}{% endblock %}
+{% block dashboard_content %}
+
+<div class="grid grid-2" style="align-items:start; gap:24px;">
+  <div class="glass-card" style="padding:28px;">
+    <h2 style="font-size:1.05rem; margin-bottom:16px;">Add a question</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="field"><label for="id_question_text">Question text</label>{{ form.question_text }}{{ form.question_text.errors }}</div>
+      <div class="field"><label for="id_option_a">Option A</label>{{ form.option_a }}{{ form.option_a.errors }}</div>
+      <div class="field"><label for="id_option_b">Option B</label>{{ form.option_b }}{{ form.option_b.errors }}</div>
+      <div class="field"><label for="id_option_c">Option C</label>{{ form.option_c }}{{ form.option_c.errors }}</div>
+      <div class="field"><label for="id_option_d">Option D</label>{{ form.option_d }}{{ form.option_d.errors }}</div>
+      <div class="field">
+        <label>Correct answer</label>
+        <div class="radio-pill-group">{% for radio in form.correct_answer %}{{ radio }}{% endfor %}</div>
+        {{ form.correct_answer.errors }}
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">+ Add question</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="section-title"><h2>Questions in this quiz</h2></div>
+    {% if questions %}
+      {% for q in questions %}
+      <div class="glass-card question-card">
+        <div class="q-index">Question {{ forloop.counter }}</div>
+        <div class="q-text">{{ q.question_text }}</div>
+        <div class="option-list">
+          {% for letter, text in q.options %}
+            <div class="option-item {% if letter == q.correct_answer %}correct{% endif %}">
+              <span class="letter">{{ letter }}</span>
+              <span style="flex:1;">{{ text }}</span>
+              {% if letter == q.correct_answer %}<span class="badge badge-teal">Correct</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        <form method="post" action="{% url 'question_delete' q.id %}" onsubmit="return confirm('Remove this question?');" style="margin-top:14px;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Remove question</button>
+        </form>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="glass-card empty-state"><div class="glyph">➕</div>No questions yet — add one on the left.</div>
+    {% endif %}
+  </div>
+</div>
+
+<div style="margin-top:20px;">
+  <a href="{% url 'teacher_quizzes' %}" class="btn btn-ghost">← Back to all quizzes</a>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}Student Results — LearnPath AI{% endblock %}
+{% block page_greeting %}Student Results{% endblock %}
+{% block page_sub %}{% if selected_quiz %}Filtered to {{ selected_quiz.title }}{% else %}Across all your quizzes{% endif %}{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+  <div><div class="eyebrow">Assessment data</div><h1>Student Results</h1><p>{{ attempts|length }} submission{{ attempts|length|pluralize }}</p></div>
+</div>
+
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+  <a href="{% url 'teacher_results' %}" class="btn btn-sm {% if not selected_quiz %}btn-primary{% else %}btn-ghost{% endif %}">All quizzes</a>
+  {% for quiz in quizzes %}
+    <a href="{% url 'teacher_results_for_quiz' quiz.id %}" class="btn btn-sm {% if selected_quiz.id == quiz.id %}btn-primary{% else %}btn-ghost{% endif %}">{{ quiz.title }}</a>
+  {% endfor %}
+</div>
+
+{% if attempts %}
+<div class="glass-card">
+  <div class="table-wrap">
+    <table class="glass-table">
+      <thead><tr><th>Student</th><th>Quiz</th><th>Course</th><th>Score</th><th>Percentage</th><th>Submitted</th></tr></thead>
+      <tbody>
+        {% for attempt in attempts %}
+        <tr>
+          <td style="display:flex; align-items:center; gap:10px;">
+            <div class="avatar-chip" style="width:30px; height:30px; font-size:0.7rem; background:{{ attempt.student.avatar_color }};">{{ attempt.student.initials }}</div>
+            {{ attempt.student.get_full_name|default:attempt.student.username }}
+          </td>
+          <td>{{ attempt.quiz.title }}</td>
+          <td style="color:var(--text-muted);">{{ attempt.quiz.course.course_name }}</td>
+          <td class="mono">{{ attempt.score }}/{{ attempt.total_questions }}</td>
+          <td>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="progress-track" style="width:80px;"><div class="progress-fill" style="width:{{ attempt.percentage }}%;"></div></div>
+              <span class="mono" style="font-size:0.8rem;">{{ attempt.percentage }}%</span>
+            </div>
+          </td>
+          <td style="color:var(--text-faint);">{{ attempt.submitted_at|date:"M j, Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="glass-card empty-state"><div class="glyph">📊</div>No submissions yet for this filter.</div>
+{% endif %}
+{% endblock %}

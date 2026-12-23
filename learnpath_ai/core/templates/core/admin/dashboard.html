@@ -1,0 +1,124 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}Admin Overview — LearnPath AI{% endblock %}
+{% block page_greeting %}System Overview{% endblock %}
+{% block page_sub %}Everything happening across LearnPath AI right now{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid grid-4" style="margin-bottom:16px;">
+  <div class="glass-card stat-card">
+    <div class="stat-icon" style="background:var(--teal-soft); color:var(--teal);">🎓</div>
+    <div class="stat-value">{{ stats.students }}</div>
+    <div class="stat-label">Students</div>
+  </div>
+  <div class="glass-card stat-card">
+    <div class="stat-icon" style="background:var(--amber-soft); color:var(--amber);">🧑‍🏫</div>
+    <div class="stat-value">{{ stats.teachers }}</div>
+    <div class="stat-label">Teachers</div>
+  </div>
+  <div class="glass-card stat-card">
+    <div class="stat-icon" style="background:var(--indigo-soft); color:var(--indigo);">📚</div>
+    <div class="stat-value">{{ stats.courses }}</div>
+    <div class="stat-label">Courses</div>
+  </div>
+  <div class="glass-card stat-card">
+    <div class="stat-icon" style="background:rgba(52,211,153,0.15); color:var(--success);">📝</div>
+    <div class="stat-value">{{ stats.quizzes }}</div>
+    <div class="stat-label">Quizzes</div>
+  </div>
+</div>
+<div class="grid grid-4" style="margin-bottom:28px;">
+  <div class="glass-card stat-card">
+    <div class="stat-icon" style="background:var(--coral-soft); color:#fca5a5;">📋</div>
+    <div class="stat-value">{{ stats.assignments }}</div>
+    <div class="stat-label">Assignments</div>
+  </div>
+  <div class="glass-card stat-card">
+    <div class="stat-icon" style="background:var(--teal-soft); color:var(--teal);">✅</div>
+    <div class="stat-value">{{ stats.attempts }}</div>
+    <div class="stat-label">Quiz Attempts Recorded</div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="align-items:start;">
+  <div class="glass-card" style="padding:24px;">
+    <div class="section-title">
+      <h2>Courses at a glance</h2>
+      <a href="/admin/core/course/" class="see-all">Manage in Django Admin →</a>
+    </div>
+    {% if courses %}
+      {% for c in courses %}
+      <div class="list-row">
+        <div class="stat-icon" style="background:var(--teal-soft); font-size:1.1rem;">{{ c.icon }}</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;">{{ c.course_name }}</div>
+          <div style="font-size:0.8rem; color:var(--text-faint);">Taught by {{ c.teacher.get_full_name|default:"Unassigned" }}</div>
+        </div>
+        <span class="badge badge-indigo">{{ c.n_students }} students</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state"><div class="glyph">📚</div>No courses yet.</div>
+    {% endif %}
+  </div>
+
+  <div class="glass-card" style="padding:24px;">
+    <div class="section-title">
+      <h2>Newest accounts</h2>
+      <a href="/admin/core/user/" class="see-all">Manage users →</a>
+    </div>
+    {% for u in recent_users %}
+    <div class="list-row">
+      <div class="avatar-chip" style="width:32px; height:32px; font-size:0.72rem; background:{{ u.avatar_color }};">{{ u.initials }}</div>
+      <div style="flex:1;">
+        <div style="font-weight:600;">{{ u.get_full_name|default:u.username }}</div>
+        <div style="font-size:0.78rem; color:var(--text-faint);">{{ u.email }}</div>
+      </div>
+      <span class="badge {% if u.role == 'TEACHER' %}badge-amber{% elif u.role == 'ADMIN' %}badge-indigo{% else %}badge-teal{% endif %}">{{ u.get_role_display }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="glass-card" style="padding:24px; margin-top:20px;">
+  <div class="section-title">
+    <h2>Latest quiz attempts</h2>
+    <a href="/admin/core/quizattempt/" class="see-all">View all in Django Admin →</a>
+  </div>
+  {% if recent_attempts %}
+    <div class="table-wrap">
+      <table class="glass-table">
+        <thead><tr><th>Student</th><th>Quiz</th><th>Course</th><th>Score</th><th>Submitted</th></tr></thead>
+        <tbody>
+          {% for attempt in recent_attempts %}
+          <tr>
+            <td>{{ attempt.student.get_full_name|default:attempt.student.username }}</td>
+            <td>{{ attempt.quiz.title }}</td>
+            <td style="color:var(--text-muted);">{{ attempt.quiz.course.course_name }}</td>
+            <td class="mono">{{ attempt.score }}/{{ attempt.total_questions }} ({{ attempt.percentage }}%)</td>
+            <td style="color:var(--text-faint);">{{ attempt.submitted_at|date:"M j, Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><div class="glyph">📊</div>No quiz activity recorded yet.</div>
+  {% endif %}
+</div>
+
+<div class="section-head" style="margin-top:28px;">
+  <h2>Contact messages{% if unread_messages %} <span class="badge badge-amber">{{ unread_messages }} unread</span>{% endif %}</h2>
+  <a href="/admin/core/contactmessage/" class="see-all">Manage in Django Admin →</a>
+</div>
+{% if contact_messages %}
+  <div class="table-wrap"><table class="glass-table">
+    <thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Received</th></tr></thead>
+    <tbody>{% for m in contact_messages %}
+      <tr><td>{{ m.name }}<br><a href="mailto:{{ m.email }}" style="color:var(--text-faint);">{{ m.email }}</a></td>
+      <td>{{ m.subject }}</td><td style="color:var(--text-muted);">{{ m.message|truncatechars:140 }}</td>
+      <td style="color:var(--text-faint);">{{ m.created_at|date:"M j, H:i" }}</td></tr>{% endfor %}
+    </tbody></table></div>
+{% else %}
+  <div class="empty-state"><div class="glyph">✉️</div>No contact messages yet.</div>
+{% endif %}
+{% endblock %}

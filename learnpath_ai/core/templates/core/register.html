@@ -1,0 +1,45 @@
+{% extends "core/base.html" %}
+{% block title %}Create your account — LearnPath AI{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="glass-card auth-card" style="max-width:520px;">
+    <a href="{% url 'home' %}" class="back-link">← Back to home</a>
+    <div class="brand-row">
+      <div class="mark" style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--indigo));display:flex;align-items:center;justify-content:center;">🧭</div>
+      <span style="font-family:var(--font-display); font-weight:700;">LearnPath AI</span>
+    </div>
+    <h1>Create your account</h1>
+    <p class="sub">Join as a student or teacher — admins are provisioned separately.</p>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label>I am joining as a</label>
+        <div class="radio-pill-group">
+          {% for radio in form.role %}{{ radio }}{% endfor %}
+        </div>
+        {{ form.role.errors }}
+      </div>
+      <div class="grid grid-2" style="gap:16px;">
+        <div class="field"><label for="id_first_name">First name</label>{{ form.first_name }}{{ form.first_name.errors }}</div>
+        <div class="field"><label for="id_last_name">Last name</label>{{ form.last_name }}{{ form.last_name.errors }}</div>
+      </div>
+      <div class="field"><label for="id_username">Username</label>{{ form.username }}{{ form.username.errors }}</div>
+      <div class="field"><label for="id_email">Email address</label>{{ form.email }}{{ form.email.errors }}</div>
+      <div class="grid grid-2" style="gap:16px;">
+        <div class="field"><label for="id_password1">Password</label>{{ form.password1 }}{{ form.password1.errors }}</div>
+        <div class="field"><label for="id_password2">Confirm password</label>{{ form.password2 }}{{ form.password2.errors }}</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Create account →</button>
+    </form>
+
+    <div class="switch-link">Already have an account? <a href="{% url 'login' %}">Log in</a></div>
+  </div>
+</div>
+{% endblock %}

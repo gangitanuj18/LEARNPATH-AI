@@ -1,0 +1,43 @@
+{% extends "core/dashboard_base.html" %}
+{% block title %}Result — {{ attempt.quiz.title }}{% endblock %}
+{% block page_greeting %}Result Review{% endblock %}
+{% block page_sub %}{{ attempt.quiz.title }} · {{ attempt.quiz.course.course_name }}{% endblock %}
+{% block dashboard_content %}
+
+<div class="glass-card" style="padding:32px; margin-bottom:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;">
+  <div>
+    <div class="eyebrow">Final score</div>
+    <div style="font-family:var(--font-mono); font-size:2.4rem; font-weight:700;">{{ attempt.score }}<span style="color:var(--text-faint); font-size:1.4rem;">/{{ attempt.total_questions }}</span></div>
+    <div style="color:var(--text-muted); font-size:0.9rem;">Submitted {{ attempt.submitted_at|date:"M j, Y — g:i A" }}</div>
+  </div>
+  <div style="text-align:center;">
+    <div class="progress-track" style="width:220px; height:12px;"><div class="progress-fill" style="width:{{ attempt.percentage }}%;"></div></div>
+    <div class="mono" style="margin-top:8px; font-size:1.1rem;">{{ attempt.percentage }}%</div>
+  </div>
+  <div>
+    {% if attempt.percentage >= 85 %}<span class="badge badge-teal" style="font-size:0.85rem; padding:8px 18px;">{{ attempt.grade_label }}</span>
+    {% elif attempt.percentage >= 50 %}<span class="badge badge-amber" style="font-size:0.85rem; padding:8px 18px;">{{ attempt.grade_label }}</span>
+    {% else %}<span class="badge badge-coral" style="font-size:0.85rem; padding:8px 18px;">{{ attempt.grade_label }}</span>{% endif %}
+  </div>
+</div>
+
+<div class="section-title"><h2>Question breakdown</h2></div>
+{% for answer in answers %}
+<div class="glass-card question-card">
+  <div class="q-index">Question {{ forloop.counter }}</div>
+  <div class="q-text">{{ answer.question.question_text }}</div>
+  <div class="option-list">
+    {% for letter, text in answer.question.options %}
+      <div class="option-item {% if letter == answer.question.correct_answer %}correct{% elif letter == answer.selected_answer %}incorrect{% endif %}">
+        <span class="letter">{{ letter }}</span>
+        <span style="flex:1;">{{ text }}</span>
+        {% if letter == answer.question.correct_answer %}<span class="badge badge-teal">Correct answer</span>{% endif %}
+        {% if letter == answer.selected_answer and letter != answer.question.correct_answer %}<span class="badge badge-coral">Your answer</span>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+<a href="{% url 'student_results' %}" class="btn btn-ghost">← Back to all results</a>
+{% endblock %}
